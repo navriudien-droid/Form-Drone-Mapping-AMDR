@@ -1,0 +1,11 @@
+{
+  "name": "Form Pre-Flight & Post-Flight Mapping Drone",
+  "short_name": "Drone Mapping",
+  "description": "Formulir inspeksi Pre-Flight & Post-Flight kegiatan mapping drone dengan foto real-time dan GPS offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B3D91",
+  "theme_color": "#0B3D91",
+  "orientation": "portrait-primary"
+}
