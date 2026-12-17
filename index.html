@@ -838,7 +838,7 @@
       </button>
       <button class="nav-tab" data-tab="tab-pre" onclick="switchTab('tab-pre')">
         <span>2. Pre-Flight</span>
-        <span class="tab-pill" id="pill-pre">0/8</span>
+        <span class="tab-pill" id="pill-pre">0/9</span>
       </button>
       <button class="nav-tab" data-tab="tab-post" onclick="switchTab('tab-post')">
         <span>3. Post-Flight</span>
@@ -1190,9 +1190,66 @@
         </div>
       </div>
 
+      <!-- Menu Laporan Panjang Lintasan (Pre-Flight) -->
+      <div class="card" style="border-left:4px solid var(--primary);">
+        <div class="card-header">
+          <h3 class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Laporan Panjang Lintasan (Pre-Flight)
+          </h3>
+          <button type="button" class="btn btn-soft btn-sm" onclick="calcTrackLengthFromGps()" title="Hitung jarak otomatis dari urutan titik GPS di Tab Info">Hitung dari Titik GPS</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="trackLength">Panjang Lintasan Rencana <span class="req">*</span></label>
+            <input type="number" step="0.01" min="0" id="trackLength" placeholder="Contoh: 3500 atau 3.5" oninput="updateTrackSummary(); onFormChange();" />
+          </div>
+          <div class="field">
+            <label for="trackUnit">Satuan Lintasan</label>
+            <select id="trackUnit" onchange="updateTrackSummary(); onFormChange();">
+              <option value="m">Meter (m)</option>
+              <option value="km">Kilometer (km)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="trackLines">Jumlah Jalur / Line <span class="opt">(opsional)</span></label>
+            <input type="number" min="0" id="trackLines" placeholder="Contoh: 12 jalur" oninput="onFormChange()" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="trackSpeed">Kecepatan Terbang (m/s) <span class="opt">(opsional)</span></label>
+            <input type="number" step="0.5" min="0" id="trackSpeed" placeholder="Contoh: 8" oninput="updateTrackSummary(true); onFormChange();" />
+          </div>
+          <div class="field">
+            <label for="trackEstDuration">Estimasi Waktu Lintasan (mnt)</label>
+            <input type="number" step="0.1" min="0" id="trackEstDuration" placeholder="Otomatis / manual" oninput="updateTrackSummary(false); onFormChange();" />
+          </div>
+          <div class="field">
+            <label for="trackBatteries">Estimasi Kebutuhan Baterai</label>
+            <input type="number" min="1" id="trackBatteries" placeholder="Contoh: 1" oninput="onFormChange()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="trackNotes">Catatan Rencana Lintasan / Segmen <span class="opt">(opsional)</span></label>
+          <input type="text" id="trackNotes" placeholder="Contoh: Koridor jalan Utara-Selatan, 1 titik ganti baterai di tengah lintasan" oninput="onFormChange()" />
+        </div>
+
+        <div class="batt-bar-wrap" id="trackSummaryBox" style="background:#EFF6FF; border-color:#BFDBFE;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:12px; font-weight:800; color:var(--primary);">
+            <span id="trackTotalDisplay">Total Panjang Lintasan: -</span>
+            <span id="trackEstDisplay" style="color:var(--teal);">Estimasi Durasi: -</span>
+          </div>
+          <div id="trackHintDisplay" style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">Masukkan panjang lintasan dari aplikasi mapping (DJI Pilot / Mission Planner) atau klik "Hitung dari Titik GPS".</div>
+        </div>
+      </div>
+
       <!-- Quick Actions -->
       <div class="btn-row" style="margin-bottom:12px; justify-content:space-between; align-items:center;">
-        <span style="font-size:12px; color:var(--text-muted); font-weight:700;" id="preProgressText">0 dari 8 item diperiksa</span>
+        <span style="font-size:12px; color:var(--text-muted); font-weight:700;" id="preProgressText">0 dari 9 item diperiksa</span>
         <button type="button" class="btn btn-soft btn-sm" onclick="markAllPhase('pre','PASS')">Tandai Semua Lulus</button>
       </div>
 
@@ -1337,11 +1394,30 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: RIWAYAT & EKSPOR ==================== -->
+    <!-- ==================== TAB 4: RIWAYAT & SINKRONISASI ==================== -->
     <section id="tab-history" class="tab-pane">
       <div class="section-banner dark">
-        <h2>Riwayat Log Penerbangan (Offline Storage)</h2>
-        <p>Seluruh laporan beserta foto real-time dan titik GPS tersimpan lokal di perangkat Anda tanpa memerlukan internet.</p>
+        <h2>Riwayat Log Penerbangan &amp; Sinkronisasi Perangkat</h2>
+        <p>Tersimpan otomatis secara offline di perangkat Anda dan dapat disinkronkan antar HP / Laptop lewat Cloud Sync.</p>
+      </div>
+
+      <!-- Kartu Sinkronisasi Cloud Antar Perangkat -->
+      <div class="card" style="border:1.5px solid #BFDBFE; background:#F8FAFC;">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h3 class="card-title" style="color:var(--primary);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            Sinkronisasi Riwayat Antar Perangkat
+          </h3>
+          <span class="badge badge-neutral" id="syncStatusBadge">Lokal Saja</span>
+        </div>
+        <div id="syncStatusDesc" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Hubungkan ke Cloud Sync (Firebase / Google Drive) agar laporan yang diisi di HP Pilot A langsung muncul di HP Pilot B &amp; Laptop Kantor saat online.
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btnSyncNow" onclick="syncNow(false)">Sinkronkan Sekarang</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openSyncModal()">Atur Sinkronisasi Cloud</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnShareSyncLink" onclick="copySyncShareLink()" style="display:none;">Salin Link Sync HP Lain</button>
+        </div>
       </div>
 
       <div class="metrics-grid">
@@ -1354,8 +1430,8 @@
           <div class="metric-lbl">Lulus / Siap</div>
         </div>
         <div class="metric-card">
-          <div class="metric-val" style="color:var(--warn);" id="statIssues">0</div>
-          <div class="metric-lbl">Ada Catatan</div>
+          <div class="metric-val" style="color:var(--primary);" id="statTrackKm">0 km</div>
+          <div class="metric-lbl">Total Lintasan</div>
         </div>
         <div class="metric-card">
           <div class="metric-val" style="color:var(--teal);" id="statMinutes">0</div>
@@ -1391,6 +1467,69 @@
         <button type="button" class="btn btn-soft btn-sm" onclick="shareSummaryText()" title="Salin / Bagikan Ringkasan">Bagikan</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentReport()">PDF / Cetak</button>
         <button type="button" class="btn btn-pass btn-sm" onclick="saveReport()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PENGATURAN SINKRONISASI CLOUD ANTAR PERANGKAT -->
+  <div id="syncModal" class="modal" role="dialog" aria-modal="true" aria-label="Pengaturan Sinkronisasi Cloud" onclick="if(event.target===this) closeSyncModal()">
+    <div class="modal-card light" style="max-width:520px;">
+      <div class="modal-head" style="background:linear-gradient(135deg, var(--primary-dark), var(--primary));">
+        <span>Pengaturan Sinkronisasi Antar Perangkat</span>
+        <button type="button" class="top-btn" onclick="closeSyncModal()">Tutup</button>
+      </div>
+      <div class="modal-body" style="color:var(--text);">
+        <p style="margin:0 0 10px 0; font-size:12.5px; color:var(--text-muted);">
+          Saat di lapangan tanpa sinyal, laporan tetap tersimpan <strong>100% offline</strong> di perangkat. Begitu perangkat mendapat sinyal internet, seluruh laporan otomatis tersinkronisasi ke semua HP/Laptop tim Anda.
+        </p>
+
+        <div class="field">
+          <label for="syncProvider">Pilih Server Sinkronisasi (Gratis)</label>
+          <select id="syncProvider" onchange="updateSyncFormUI()">
+            <option value="firebase">Firebase Realtime Database (Tercepat &amp; Tanpa Coding)</option>
+            <option value="gas">Google Drive / Apps Script Web App URL</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="syncUrlInput" id="syncUrlLabel">URL Firebase Realtime Database <span class="req">*</span></label>
+          <input type="text" id="syncUrlInput" placeholder="https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="syncRoomInput">Kode Ruang / Tim <span class="req">*</span></label>
+            <input type="text" id="syncRoomInput" placeholder="Contoh: tim-mapping-1" />
+          </div>
+          <div class="field">
+            <label for="syncSecretInput">PIN / Auth Token <span class="opt">(opsional)</span></label>
+            <input type="text" id="syncSecretInput" placeholder="Kosongkan jika tidak pakai" />
+          </div>
+        </div>
+
+        <div id="syncTestMsg" style="font-size:12px; font-weight:700; margin:6px 0;"></div>
+
+        <details style="margin-top:8px; background:var(--surface-alt); border:1px solid var(--border-light); border-radius:10px; padding:9px; font-size:12px;">
+          <summary style="font-weight:800; color:var(--primary); cursor:pointer;">Panduan Singkat Membuat Server Sinkronisasi Gratis (2 Menit)</summary>
+          <div style="margin-top:8px; line-height:1.5; color:var(--text-muted);">
+            <strong>Cara 1 â€” Firebase Realtime Database (Paling Praktis):</strong>
+            <ol style="margin:4px 0 8px 0; padding-left:18px;">
+              <li>Buka <strong>console.firebase.google.com</strong> â†’ <em>Create a project</em>.</li>
+              <li>Di menu kiri pilih <strong>Build â†’ Realtime Database â†’ Create Database</strong> (pilih lokasi Singapore/Asia).</li>
+              <li>Pilih <strong>Start in test mode</strong> (atau atur Rules agar tim bisa baca/tulis pada node <code>drone_mapping</code>).</li>
+              <li>Salin URL database (contoh: <code>https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app</code>) lalu tempel di atas dan isi <strong>Kode Ruang</strong> yang sama di semua HP.</li>
+            </ol>
+            <strong>Cara 2 â€” Google Drive / Sheets (Apps Script):</strong>
+            <div style="margin-top:4px;">Deploy file <code>google-apps-script.gs</code> di <strong>script.google.com</strong> sebagai Web App (<em>Anyone</em>), lalu tempel URL <code>/exec</code> di atas.</div>
+          </div>
+        </details>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-muted btn-sm" style="color:var(--fail);" onclick="disableCloudSync()">Matikan Sync</button>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft btn-sm" onclick="copySyncShareLinkFromModal()">Salin Link HP Lain</button>
+          <button type="button" class="btn btn-pass btn-sm" onclick="saveAndTestSyncConfig()">Simpan &amp; Sinkronkan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1562,6 +1701,15 @@
         title: 'Area Take-Off, Ruang Udara & Uji Hover (Tambahan)',
         desc: 'Landing pad datar bebas debu/kerikil, area aman dari orang/halangan, bebas zona terlarang (NFZ/KKOP), izin terbang siap, uji hover 3-5m stabil sebelum auto-mission.',
         critical: true
+      },
+      {
+        id: 'pre_lintasan',
+        title: 'Verifikasi Panjang Lintasan & Jalur Terbang',
+        desc: 'Pastikan total panjang lintasan sesuai form di atas, jalur bebas halangan/kontur ekstrem, dan kapasitas baterai mencukupi hingga RTH. Ambil foto rencana panjang lintasan di layar remote.',
+        critical: true,
+        supportsPhoto: true,
+        photoLabel: 'Foto Rencana Panjang Lintasan di Layar Remote / Aplikasi Mapping',
+        photoPresets: ['Rencana Panjang Lintasan di Layar RC', 'Batas Area & Grid Jalur Terbang', 'Profil Elevasi / Terrain Follow']
       }
     ];
 
@@ -1768,9 +1916,20 @@
           pre_fisik: [],
           pre_bat_drone: [],
           pre_telemetri: [],
+          pre_lintasan: [],
           post_fisik: [],
           post_baterai: []
         },
+        trackPlan: {
+          trackLength: '',
+          trackUnit: 'm',
+          trackLines: '',
+          trackSpeed: '',
+          trackEstDuration: '',
+          trackBatteries: '',
+          trackNotes: ''
+        },
+        syncStatus: 'pending',
         postMeta: {
           takeoffTime: '',
           landingTime: '',
@@ -2959,6 +3118,9 @@
       'droneModel','droneSerial','batteryId','batteryStart','rcBatteryStart','payloadSensor','rtkMode',
       'weatherCondition','terrainCondition','windSpeed','temperature','visibility','obstacles'
     ];
+    const TRACK_FIELDS = [
+      'trackLength','trackUnit','trackLines','trackSpeed','trackEstDuration','trackBatteries','trackNotes'
+    ];
     const POST_FIELDS = [
       'takeoffTime','landingTime','flightDuration','batteryEnd','rcBatteryEnd',
       'photosCaptured','incidentStatus','missionResult','incidentNotes'
@@ -2968,6 +3130,11 @@
       INFO_FIELDS.forEach(f => {
         const el = document.getElementById(f);
         if (el) state.info[f] = el.value;
+      });
+      if (!state.trackPlan) state.trackPlan = createBlankState().trackPlan;
+      TRACK_FIELDS.forEach(f => {
+        const el = document.getElementById(f);
+        if (el) state.trackPlan[f] = el.value;
       });
       POST_FIELDS.forEach(f => {
         const el = document.getElementById(f);
@@ -2981,6 +3148,11 @@
       INFO_FIELDS.forEach(f => {
         const el = document.getElementById(f);
         if (el) el.value = state.info[f] ?? '';
+      });
+      if (!state.trackPlan) state.trackPlan = createBlankState().trackPlan;
+      TRACK_FIELDS.forEach(f => {
+        const el = document.getElementById(f);
+        if (el) el.value = state.trackPlan[f] ?? (f === 'trackUnit' ? 'm' : '');
       });
       POST_FIELDS.forEach(f => {
         const el = document.getElementById(f);
@@ -2999,12 +3171,108 @@
       updateCoordConversions();
       renderWaypoints();
       updateWeatherBadge();
+      updateTrackSummary(false);
       updateBatterySummary();
       renderChecklists();
       setTimeout(() => {
         if (sigPads.pilot) sigPads.pilot.resize();
         if (sigPads.observer) sigPads.observer.resize();
       }, 60);
+    }
+
+    /* ============================================================
+       LAPORAN PANJANG LINTASAN (PRE-FLIGHT) HELPERS
+       ============================================================ */
+    function getTrackMeters(trackPlan) {
+      if (!trackPlan) return 0;
+      const val = parseFloat(trackPlan.trackLength);
+      if (isNaN(val) || val <= 0) return 0;
+      return trackPlan.trackUnit === 'km' ? val * 1000 : val;
+    }
+
+    function formatTrackLengthText(trackPlan) {
+      const m = getTrackMeters(trackPlan);
+      if (!m) return '-';
+      const km = m / 1000;
+      return `${Math.round(m).toLocaleString('id-ID')} m (${km.toFixed(2)} km)`;
+    }
+
+    function updateTrackSummary(autoCalcTime) {
+      const val = parseFloat(document.getElementById('trackLength')?.value);
+      const unit = document.getElementById('trackUnit')?.value || 'm';
+      const speed = parseFloat(document.getElementById('trackSpeed')?.value);
+      const estEl = document.getElementById('trackEstDuration');
+      const totalEl = document.getElementById('trackTotalDisplay');
+      const estDisp = document.getElementById('trackEstDisplay');
+      const hintEl = document.getElementById('trackHintDisplay');
+
+      if (!isNaN(val) && val > 0) {
+        const meters = unit === 'km' ? val * 1000 : val;
+        const km = meters / 1000;
+        totalEl.textContent = `Total Panjang Lintasan: ${Math.round(meters).toLocaleString('id-ID')} m (${km.toFixed(2)} km)`;
+
+        if (autoCalcTime && !isNaN(speed) && speed > 0 && estEl) {
+          const mins = (meters / speed) / 60;
+          estEl.value = mins.toFixed(1);
+        }
+        const estVal = parseFloat(estEl?.value);
+        if (!isNaN(estVal) && estVal > 0) {
+          estDisp.textContent = `Estimasi Durasi: ~${estVal.toFixed(1)} menit`;
+          if (estVal > 22) {
+            hintEl.innerHTML = '<strong style="color:var(--warn);">Perhatian: Estimasi waktu lintasan > 22 menit.</strong> Siapkan baterai cadangan & rencanakan titik ganti baterai (multi-sortie).';
+          } else {
+            hintEl.textContent = 'Panjang lintasan & estimasi durasi berada dalam rentang aman 1 siklus baterai.';
+          }
+        } else {
+          estDisp.textContent = 'Estimasi Durasi: -';
+          hintEl.textContent = 'Isi kecepatan terbang (m/s) untuk menghitung estimasi durasi lintasan secara otomatis.';
+        }
+      } else {
+        totalEl.textContent = 'Total Panjang Lintasan: -';
+        estDisp.textContent = 'Estimasi Durasi: -';
+        hintEl.textContent = 'Masukkan panjang lintasan dari aplikasi mapping (DJI Pilot / Mission Planner) atau klik "Hitung dari Titik GPS".';
+      }
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function calcTrackLengthFromGps() {
+      const pts = [];
+      const hLat = parseFloat(state.info.lat);
+      const hLon = parseFloat(state.info.lon);
+      if (!isNaN(hLat) && !isNaN(hLon)) pts.push({ lat: hLat, lon: hLon });
+      (state.waypoints || []).forEach(w => {
+        const la = parseFloat(w.lat);
+        const lo = parseFloat(w.lon);
+        if (!isNaN(la) && !isNaN(lo)) pts.push({ lat: la, lon: lo });
+      });
+      if (pts.length < 2) {
+        showToast('Minimal dibutuhkan 2 titik koordinat GPS (Home Point + Titik Tambahan di Tab 1).');
+        return;
+      }
+      let totalM = 0;
+      for (let i = 1; i < pts.length; i++) {
+        totalM += haversineMeters(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon);
+      }
+      if (totalM >= 1000) {
+        document.getElementById('trackUnit').value = 'km';
+        document.getElementById('trackLength').value = (totalM / 1000).toFixed(2);
+      } else {
+        document.getElementById('trackUnit').value = 'm';
+        document.getElementById('trackLength').value = Math.round(totalM);
+      }
+      updateTrackSummary(true);
+      onFormChange();
+      showToast(`Panjang lintasan dihitung dari ${pts.length} titik GPS: ${Math.round(totalM)} m`);
     }
 
     function onFormChange() {
@@ -3125,7 +3393,7 @@
       const preFailedCrit = PRE_ITEMS.filter(i => i.critical && state.checks[i.id]?.status === 'FAIL');
       const preUncheckedCrit = PRE_ITEMS.filter(i => i.critical && !state.checks[i.id]?.status);
       const preFisikCount = (state.photos.pre_fisik || []).length;
-      const preRemoteCount = (state.photos.pre_bat_drone || []).length + (state.photos.pre_telemetri || []).length;
+      const preRemoteCount = (state.photos.pre_bat_drone || []).length + (state.photos.pre_telemetri || []).length + (state.photos.pre_lintasan || []).length;
       const hasPrePhoto = preFisikCount > 0;
       const banner = document.getElementById('preReadinessBanner');
       const bTitle = document.getElementById('preReadinessTitle');
@@ -3177,6 +3445,9 @@
         }, 50);
       } else if (tabId === 'tab-history') {
         loadHistory();
+        if (syncConfig.enabled && navigator.onLine) {
+          syncNow(true);
+        }
       }
     }
 
@@ -3201,10 +3472,21 @@
         return;
       }
       state.updatedAt = new Date().toISOString();
+      state.syncStatus = syncConfig.enabled ? 'pending' : 'local';
       await dbPut(STORE_REPORTS, JSON.parse(JSON.stringify(state)));
       await dbPut(STORE_META, { key: 'active_draft', data: state });
       await loadHistory();
-      showToast(`Laporan ${state.code} tersimpan ke Riwayat Offline!`);
+
+      if (syncConfig.enabled && navigator.onLine) {
+        showToast(`Laporan ${state.code} disimpan lokal & menyinkronkan ke Cloud...`);
+        await pushSingleReportToCloud(state);
+        await loadHistory();
+      } else if (syncConfig.enabled) {
+        showToast(`Laporan ${state.code} tersimpan offline (otomatis sync saat ada sinyal).`);
+      } else {
+        showToast(`Laporan ${state.code} tersimpan ke Riwayat Offline!`);
+      }
+      updateSyncBannerUI();
     }
 
     function newFormConfirm() {
@@ -3232,15 +3514,15 @@
 
       // Metrics
       document.getElementById('statTotal').textContent = savedReports.length;
-      let readyCnt = 0, issueCnt = 0, totalMin = 0;
+      let readyCnt = 0, totalTrackM = 0, totalMin = 0;
       savedReports.forEach(r => {
         const ev = evaluateReportStatus(r);
         if (ev.code === 'DONE' || ev.code === 'GO') readyCnt++;
-        if (ev.code === 'NO_GO' || ev.code === 'WARN') issueCnt++;
+        totalTrackM += getTrackMeters(r.trackPlan);
         totalMin += parseInt(r.postMeta?.flightDuration || '0', 10) || 0;
       });
       document.getElementById('statReady').textContent = readyCnt;
-      document.getElementById('statIssues').textContent = issueCnt;
+      document.getElementById('statTrackKm').textContent = (totalTrackM / 1000).toFixed(1) + ' km';
       document.getElementById('statMinutes').textContent = totalMin;
 
       const box = document.getElementById('historyListContainer');
@@ -3255,6 +3537,10 @@
         const ev = evaluateReportStatus(r);
         const phCount = countAllPhotos(r);
         const ptCount = (r.info.lat && r.info.lon ? 1 : 0) + (r.waypoints?.length || 0);
+        const trackTxt = formatTrackLengthText(r.trackPlan);
+        const syncTag = r.syncStatus === 'synced'
+          ? '<span class="badge badge-teal">Tersinkron</span>'
+          : (syncConfig.enabled ? '<span class="badge badge-warn">Menunggu Sync</span>' : '');
         return `
           <div class="log-item">
             <div class="log-head">
@@ -3262,11 +3548,14 @@
                 <div class="log-title">${escapeHtml(r.info.missionName || '(Tanpa Nama Misi)')}</div>
                 <div class="log-sub">${escapeHtml(r.code)} &bull; ${escapeHtml(r.info.missionDate || '-')} &bull; Pilot: <strong>${escapeHtml(r.info.pilotName || '-')}</strong></div>
               </div>
-              <span class="badge ${ev.badge}">${ev.label}</span>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                <span class="badge ${ev.badge}">${ev.label}</span>
+                ${syncTag}
+              </div>
             </div>
             <div class="log-sub" style="margin-bottom:8px;">
               Lokasi: ${escapeHtml(r.info.locationName || '-')} &bull; Drone: ${escapeHtml(r.info.droneModel || '-')} &bull; Baterai: ${escapeHtml(r.info.batteryStart || '-')}% &rarr; ${escapeHtml(r.postMeta?.batteryEnd || '-')}%<br/>
-              Foto Real-Time: <strong>${phCount}</strong> &bull; Titik GPS: <strong>${ptCount}</strong> &bull; Durasi: <strong>${escapeHtml(r.postMeta?.flightDuration || '-')} mnt</strong>
+              Panjang Lintasan: <strong>${escapeHtml(trackTxt)}</strong> &bull; Foto: <strong>${phCount}</strong> &bull; GPS: <strong>${ptCount}</strong> &bull; Durasi: <strong>${escapeHtml(r.postMeta?.flightDuration || '-')} mnt</strong>
             </div>
             <div class="btn-row">
               <button type="button" class="btn btn-soft btn-sm" onclick="editReport('${r.id}')">Buka / Edit</button>
@@ -3276,6 +3565,7 @@
           </div>
         `;
       }).join('');
+      updateSyncBannerUI();
     }
 
     async function editReport(id) {
@@ -3289,10 +3579,344 @@
     }
 
     async function removeSavedReport(id) {
-      if (!confirm('Hapus laporan ini secara permanen dari perangkat?')) return;
+      if (!confirm('Hapus laporan ini secara permanen (termasuk dari Cloud Sync jika terhubung)?')) return;
       await dbDeleteReport(id);
+      if (syncConfig.enabled && navigator.onLine) {
+        await deleteReportFromCloud(id);
+      }
       await loadHistory();
       showToast('Laporan dihapus.');
+    }
+
+    /* ============================================================
+       CLOUD SYNC ENGINE (OFFLINE-FIRST, CROSS-DEVICE RIWAYAT)
+       ============================================================ */
+    let syncConfig = {
+      enabled: false,
+      provider: 'firebase', // 'firebase' | 'gas'
+      url: '',
+      room: 'tim-mapping-1',
+      secret: '',
+      lastSyncAt: ''
+    };
+    let isSyncRunning = false;
+
+    async function loadSyncConfig() {
+      const saved = await dbGet(STORE_META, 'sync_config');
+      if (saved && saved.data) {
+        syncConfig = Object.assign(syncConfig, saved.data);
+      }
+      // Check URL hash auto-config (#sync=...)
+      if (window.location.hash && window.location.hash.startsWith('#sync=')) {
+        try {
+          const b64 = decodeURIComponent(window.location.hash.slice(6));
+          const decoded = JSON.parse(atob(b64));
+          if (decoded && decoded.url && decoded.room) {
+            syncConfig = Object.assign(syncConfig, {
+              enabled: true,
+              provider: decoded.provider || 'firebase',
+              url: decoded.url,
+              room: decoded.room,
+              secret: decoded.secret || ''
+            });
+            await dbPut(STORE_META, { key: 'sync_config', data: syncConfig });
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            showToast(`Sinkronisasi Cloud (${syncConfig.room}) otomatis aktif di perangkat ini!`);
+          }
+        } catch {}
+      }
+      updateSyncBannerUI();
+    }
+
+    function updateSyncBannerUI() {
+      const badge = document.getElementById('syncStatusBadge');
+      const desc = document.getElementById('syncStatusDesc');
+      const shareBtn = document.getElementById('btnShareSyncLink');
+      if (!badge || !desc) return;
+
+      const pendingCnt = savedReports.filter(r => r.syncStatus !== 'synced').length;
+      if (!syncConfig.enabled || !syncConfig.url) {
+        badge.textContent = 'Lokal Saja';
+        badge.className = 'badge badge-neutral';
+        desc.innerHTML = 'Riwayat saat ini hanya tersimpan di perangkat ini. Klik <strong>Atur Sinkronisasi Cloud</strong> agar laporan otomatis sinkron antar HP &amp; Laptop.';
+        if (shareBtn) shareBtn.style.display = 'none';
+        return;
+      }
+
+      if (shareBtn) shareBtn.style.display = 'inline-flex';
+      const provName = syncConfig.provider === 'gas' ? 'Google Drive/Script' : 'Firebase Cloud';
+      if (isSyncRunning) {
+        badge.textContent = 'Menyinkronkan...';
+        badge.className = 'badge badge-info';
+      } else if (!navigator.onLine) {
+        badge.textContent = `Offline (${pendingCnt} antrean)`;
+        badge.className = 'badge badge-warn';
+        desc.innerHTML = `Mode Offline â€” <strong>${pendingCnt} laporan</strong> menunggu sinyal untuk dikirim ke ruang <strong>${escapeHtml(syncConfig.room)}</strong> (${provName}).`;
+      } else if (pendingCnt > 0) {
+        badge.textContent = `${pendingCnt} Belum Terkirim`;
+        badge.className = 'badge badge-warn';
+        desc.innerHTML = `Terhubung ke <strong>${provName}</strong> (Ruang: <strong>${escapeHtml(syncConfig.room)}</strong>). Tekan <strong>Sinkronkan Sekarang</strong> untuk mengirim &amp; menarik riwayat perangkat lain.`;
+      } else {
+        badge.textContent = 'Tersinkronisasi';
+        badge.className = 'badge badge-pass';
+        desc.innerHTML = `Terhubung ke <strong>${provName}</strong> (Ruang: <strong>${escapeHtml(syncConfig.room)}</strong>)${syncConfig.lastSyncAt ? ' &bull; Sinkron terakhir: ' + escapeHtml(syncConfig.lastSyncAt) : ''}.`;
+      }
+    }
+
+    function openSyncModal() {
+      document.getElementById('syncProvider').value = syncConfig.provider || 'firebase';
+      document.getElementById('syncUrlInput').value = syncConfig.url || '';
+      document.getElementById('syncRoomInput').value = syncConfig.room || 'tim-mapping-1';
+      document.getElementById('syncSecretInput').value = syncConfig.secret || '';
+      document.getElementById('syncTestMsg').textContent = '';
+      updateSyncFormUI();
+      document.getElementById('syncModal').classList.add('open');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('syncModal').classList.remove('open');
+    }
+
+    function updateSyncFormUI() {
+      const prov = document.getElementById('syncProvider').value;
+      const lbl = document.getElementById('syncUrlLabel');
+      const inp = document.getElementById('syncUrlInput');
+      if (prov === 'gas') {
+        lbl.innerHTML = 'URL Web App Google Apps Script <span class="req">*</span>';
+        inp.placeholder = 'https://script.google.com/macros/s/AKfycb.../exec';
+      } else {
+        lbl.innerHTML = 'URL Firebase Realtime Database <span class="req">*</span>';
+        inp.placeholder = 'https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app';
+      }
+    }
+
+    function cleanRoomKey(room) {
+      return String(room || 'default').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+    }
+
+    function buildFirebaseEndpoint(cfg, reportId) {
+      const base = cfg.url.trim().replace(/\/+$/, '');
+      const room = cleanRoomKey(cfg.room);
+      const path = reportId
+        ? `${base}/drone_mapping/${room}/reports/${encodeURIComponent(reportId)}.json`
+        : `${base}/drone_mapping/${room}/reports.json`;
+      return cfg.secret ? `${path}?auth=${encodeURIComponent(cfg.secret.trim())}` : path;
+    }
+
+    async function pushSingleReportToCloud(rep) {
+      if (!syncConfig.enabled || !syncConfig.url || !navigator.onLine) return false;
+      try {
+        const copy = JSON.parse(JSON.stringify(rep));
+        copy.syncStatus = 'synced';
+        if (syncConfig.provider === 'firebase') {
+          const res = await fetch(buildFirebaseEndpoint(syncConfig, copy.id), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(copy)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+        } else {
+          const res = await fetch(syncConfig.url.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'upsert',
+              room: cleanRoomKey(syncConfig.room),
+              secret: syncConfig.secret || '',
+              report: copy
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          if (json && json.error) throw new Error(json.error);
+        }
+        rep.syncStatus = 'synced';
+        await dbPut(STORE_REPORTS, copy);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function pullAllReportsFromCloud() {
+      if (!syncConfig.enabled || !syncConfig.url || !navigator.onLine) return null;
+      if (syncConfig.provider === 'firebase') {
+        const res = await fetch(buildFirebaseEndpoint(syncConfig, null), { method: 'GET' });
+        if (!res.ok) throw new Error('Firebase HTTP ' + res.status + ' (cek URL & Rules database)');
+        const data = await res.json();
+        if (!data) return [];
+        return Object.values(data).filter(r => r && r.id && r.info);
+      } else {
+        const sep = syncConfig.url.includes('?') ? '&' : '?';
+        const url = `${syncConfig.url.trim()}${sep}action=list&room=${encodeURIComponent(cleanRoomKey(syncConfig.room))}&secret=${encodeURIComponent(syncConfig.secret || '')}`;
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) throw new Error('Apps Script HTTP ' + res.status);
+        const json = await res.json();
+        if (json && json.error) throw new Error(json.error);
+        return Array.isArray(json.reports) ? json.reports : [];
+      }
+    }
+
+    async function deleteReportFromCloud(reportId) {
+      if (!syncConfig.enabled || !syncConfig.url || !navigator.onLine) return;
+      try {
+        if (syncConfig.provider === 'firebase') {
+          await fetch(buildFirebaseEndpoint(syncConfig, reportId), { method: 'DELETE' });
+        } else {
+          await fetch(syncConfig.url.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'delete',
+              room: cleanRoomKey(syncConfig.room),
+              secret: syncConfig.secret || '',
+              id: reportId
+            })
+          });
+        }
+      } catch {}
+    }
+
+    async function syncNow(silent) {
+      if (!syncConfig.enabled || !syncConfig.url) {
+        if (!silent) openSyncModal();
+        return;
+      }
+      if (!navigator.onLine) {
+        if (!silent) showToast('Tidak ada koneksi internet. Laporan akan otomatis sinkron saat online.');
+        updateSyncBannerUI();
+        return;
+      }
+      if (isSyncRunning) return;
+      isSyncRunning = true;
+      updateSyncBannerUI();
+
+      try {
+        const localAll = await dbGetAllReports();
+        const remoteList = await pullAllReportsFromCloud();
+        const remoteMap = new Map();
+        (remoteList || []).forEach(r => remoteMap.set(r.id, r));
+        const localMap = new Map();
+        localAll.forEach(r => localMap.set(r.id, r));
+
+        let pushed = 0, pulled = 0;
+
+        // 1. Push local reports that are newer or missing on cloud
+        for (const loc of localAll) {
+          const rem = remoteMap.get(loc.id);
+          const locTime = loc.updatedAt || '';
+          const remTime = rem?.updatedAt || '';
+          if (!rem || locTime > remTime || loc.syncStatus !== 'synced') {
+            const ok = await pushSingleReportToCloud(loc);
+            if (ok) pushed++;
+          }
+        }
+
+        // 2. Pull remote reports that are newer or missing locally
+        for (const rem of (remoteList || [])) {
+          const loc = localMap.get(rem.id);
+          const locTime = loc?.updatedAt || '';
+          const remTime = rem.updatedAt || '';
+          if (!loc || remTime > locTime) {
+            rem.syncStatus = 'synced';
+            await dbPut(STORE_REPORTS, rem);
+            pulled++;
+          }
+        }
+
+        syncConfig.lastSyncAt = formatTimeNow();
+        await dbPut(STORE_META, { key: 'sync_config', data: syncConfig });
+        await loadHistory();
+        if (!silent || pushed > 0 || pulled > 0) {
+          showToast(`Sinkronisasi berhasil! (${pushed} dikirim, ${pulled} diterima)`);
+        }
+      } catch (err) {
+        if (!silent) {
+          showToast('Sinkronisasi gagal: ' + (err.message || 'Periksa URL Cloud Sync'));
+        }
+      } finally {
+        isSyncRunning = false;
+        updateSyncBannerUI();
+      }
+    }
+
+    async function saveAndTestSyncConfig() {
+      const provider = document.getElementById('syncProvider').value;
+      const url = document.getElementById('syncUrlInput').value.trim();
+      const room = document.getElementById('syncRoomInput').value.trim() || 'tim-mapping-1';
+      const secret = document.getElementById('syncSecretInput').value.trim();
+      const msgEl = document.getElementById('syncTestMsg');
+
+      if (!url || !url.startsWith('https://')) {
+        msgEl.style.color = 'var(--fail)';
+        msgEl.textContent = 'URL harus diawali https://';
+        return;
+      }
+      msgEl.style.color = 'var(--primary)';
+      msgEl.textContent = 'Menguji koneksi ke server Cloud...';
+
+      const prevCfg = Object.assign({}, syncConfig);
+      syncConfig = { enabled: true, provider, url, room: cleanRoomKey(room), secret, lastSyncAt: '' };
+
+      try {
+        await pullAllReportsFromCloud();
+        await dbPut(STORE_META, { key: 'sync_config', data: syncConfig });
+        msgEl.style.color = 'var(--pass)';
+        msgEl.textContent = 'Koneksi berhasil! Menyinkronkan riwayat...';
+        closeSyncModal();
+        await syncNow(false);
+      } catch (err) {
+        syncConfig = prevCfg;
+        msgEl.style.color = 'var(--fail)';
+        msgEl.textContent = 'Gagal terhubung: ' + (err.message || 'Periksa URL & izin akses database.');
+      }
+    }
+
+    async function disableCloudSync() {
+      if (!confirm('Matikan Sinkronisasi Cloud? Laporan lokal di perangkat ini tidak akan dihapus.')) return;
+      syncConfig.enabled = false;
+      await dbPut(STORE_META, { key: 'sync_config', data: syncConfig });
+      closeSyncModal();
+      updateSyncBannerUI();
+      renderHistory();
+      showToast('Sinkronisasi Cloud dimatikan (mode lokal).');
+    }
+
+    function buildSyncShareLink(cfg) {
+      const payload = btoa(JSON.stringify({
+        provider: cfg.provider,
+        url: cfg.url,
+        room: cfg.room,
+        secret: cfg.secret || ''
+      }));
+      const base = window.location.href.split('#')[0];
+      return `${base}#sync=${encodeURIComponent(payload)}`;
+    }
+
+    function copySyncShareLink() {
+      if (!syncConfig.enabled || !syncConfig.url) {
+        openSyncModal();
+        return;
+      }
+      copyText(buildSyncShareLink(syncConfig));
+      showToast('Link sinkronisasi disalin! Buka link ini di HP / Laptop lain agar otomatis terhubung.');
+    }
+
+    function copySyncShareLinkFromModal() {
+      const url = document.getElementById('syncUrlInput').value.trim();
+      const room = document.getElementById('syncRoomInput').value.trim() || 'tim-mapping-1';
+      if (!url || !url.startsWith('https://')) {
+        showToast('Isi URL Cloud Sync terlebih dahulu.');
+        return;
+      }
+      const tmp = {
+        provider: document.getElementById('syncProvider').value,
+        url,
+        room: cleanRoomKey(room),
+        secret: document.getElementById('syncSecretInput').value.trim()
+      };
+      copyText(buildSyncShareLink(tmp));
+      showToast('Link sinkronisasi disalin! Kirim ke WhatsApp HP lain lalu buka link-nya.');
     }
 
     /* ============================================================
@@ -3357,7 +3981,8 @@
       const preFisikPhotos = rep.photos?.pre_fisik || [];
       const preRemotePhotos = [
         ...(rep.photos?.pre_bat_drone || []),
-        ...(rep.photos?.pre_telemetri || [])
+        ...(rep.photos?.pre_telemetri || []),
+        ...(rep.photos?.pre_lintasan || [])
       ];
       const postFisikPhotos = rep.photos?.post_fisik || [];
       const postRemotePhotos = rep.photos?.post_baterai || [];
@@ -3403,14 +4028,28 @@
           ${spatial.svg ? `<div class="pr-map-box"><svg viewBox="0 0 500 200" style="width:100%; height:150px; display:block;">${spatial.svg}</svg></div>` : ''}
         ` : '<p style="margin:4px 0;">Tidak ada koordinat GPS yang dicatat.</p>'}
 
-        <div class="pr-sec">3. Pre-Flight: Pemeriksaan Sebelum Terbang</div>
+        <div class="pr-sec">3. Pre-Flight: Panjang Lintasan &amp; Pemeriksaan Sebelum Terbang</div>
+        <table class="pr-table">
+          <tr>
+            <th>Panjang Lintasan</th>
+            <td><strong>${escapeHtml(formatTrackLengthText(rep.trackPlan))}</strong></td>
+            <th>Jumlah Jalur / Kecepatan</th>
+            <td>${escapeHtml(rep.trackPlan?.trackLines || '-')} jalur &bull; ${escapeHtml(rep.trackPlan?.trackSpeed || '-')} m/s</td>
+          </tr>
+          <tr>
+            <th>Estimasi Waktu &amp; Baterai</th>
+            <td>${escapeHtml(rep.trackPlan?.trackEstDuration || '-')} menit &bull; ${escapeHtml(rep.trackPlan?.trackBatteries || '-')} baterai</td>
+            <th>Catatan Lintasan</th>
+            <td>${escapeHtml(rep.trackPlan?.trackNotes || '-')}</td>
+          </tr>
+        </table>
         <table class="pr-table pr-chk-table">
           <thead><tr><th style="width:32px;">No</th><th>Item Pemeriksaan</th><th style="width:76px;">Status</th><th>Catatan</th></tr></thead>
           <tbody>${preRows}</tbody>
         </table>
 
         ${renderPhotosBlock('Dokumentasi Foto Pre-Flight â€” Fisik Drone', preFisikPhotos)}
-        ${renderPhotosBlock('Dokumentasi Foto Tampilan Remote Drone (Pre-Flight: Info Cell Baterai & Telemetri)', preRemotePhotos)}
+        ${renderPhotosBlock('Dokumentasi Foto Tampilan Remote Drone (Pre-Flight: Info Cell Baterai, Telemetri & Lintasan)', preRemotePhotos)}
 
         <div class="pr-sec">4. Post-Flight: Pemeriksaan Setelah Terbang</div>
         <table class="pr-table">
@@ -3454,6 +4093,7 @@
         `Lokasi: ${state.info.locationName || '-'}`,
         `GPS Home: ${state.info.lat && state.info.lon ? `${state.info.lat}, ${state.info.lon} (Alt ${state.info.alt || '-'}m)` : '-'}`,
         `Drone: ${state.info.droneModel || '-'} (SN: ${state.info.droneSerial || '-'})`,
+        `Panjang Lintasan: ${formatTrackLengthText(state.trackPlan)}${state.trackPlan?.trackLines ? ' (' + state.trackPlan.trackLines + ' jalur)' : ''}`,
         `Baterai (${state.info.batteryId || '-'}): ${state.info.batteryStart || '-'}% -> ${state.postMeta.batteryEnd || '-'}%`,
         `Cuaca: ${state.info.weatherCondition} | Medan: ${state.info.terrainCondition} | Angin: ${state.info.windSpeed || '-'} m/s`,
         `Durasi: ${state.postMeta.flightDuration || '-'} mnt | Foto Misi: ${state.postMeta.photosCaptured || '-'}`,
@@ -3566,19 +4206,32 @@
       if (draft && draft.data && draft.data.info) {
         state = Object.assign(createBlankState(), draft.data);
         state.info = Object.assign(createBlankState().info, draft.data.info || {});
+        state.trackPlan = Object.assign(createBlankState().trackPlan, draft.data.trackPlan || {});
         state.postMeta = Object.assign(createBlankState().postMeta, draft.data.postMeta || {});
         state.photos = Object.assign({
           pre_fisik: [],
           pre_bat_drone: [],
           pre_telemetri: [],
+          pre_lintasan: [],
           post_fisik: [],
           post_baterai: []
         }, draft.data.photos || {});
         state.signatures = Object.assign({ pilot: '', observer: '' }, draft.data.signatures || {});
       }
 
+      await loadSyncConfig();
       populateInputsFromState();
       await loadHistory();
+
+      // Sinkronisasi otomatis saat kembali online atau saat aplikasi dibuka dengan sinyal
+      window.addEventListener('online', () => {
+        updateSyncBannerUI();
+        if (syncConfig.enabled) syncNow(true);
+      });
+      window.addEventListener('offline', () => updateSyncBannerUI());
+      if (syncConfig.enabled && navigator.onLine) {
+        syncNow(true);
+      }
 
       // Munculkan pop-up izin lokasi otomatis saat pertama dibuka jika koordinat belum terisi
       if (!state.info.lat || !state.info.lon) {
