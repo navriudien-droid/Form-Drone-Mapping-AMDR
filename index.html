@@ -817,7 +817,7 @@
         <div style="min-width:0;">
           <h1 class="brand-title">Drone Mapping Checklist</h1>
           <div class="brand-sub">
-            <span class="status-dot"><span class="dot-green"></span> Offline Ready</span>
+            <span class="status-dot"><span class="dot-green"></span> Offline Ready v2.2</span>
             <span id="draftStatus">Draft otomatis aktif</span>
           </div>
         </div>
@@ -4248,7 +4248,13 @@
 
     window.addEventListener('DOMContentLoaded', initApp);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      let swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!swReloaded) { swReloaded = true; window.location.reload(); }
+      });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => reg.update().catch(() => {})).catch(() => {});
+      });
     }
   </script>
 </body>
